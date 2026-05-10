@@ -8,7 +8,7 @@ DecoJS implements the standard Baker GF convention:
 
 > The first stop is the shallowest stop-grid depth at which the dive ceiling at $GF_{low}$ — the maximum ceiling across all 16 compartments — is satisfied after a simulated ascent from current depth.
 
-`pAnchor` is the ambient pressure at that depth. Below it the active GF is clamped at $GF_{low}$; above it the GF ramps linearly to $GF_{high}$ at the surface (see [Model-05-Gradient-Factors](Model-05-Gradient-Factors)).
+`pAnchor` is the ambient pressure at that depth. Below it the active GF is clamped at $GF_{low}$; above it the GF ramps linearly to $GF_{high}$ at the surface (see [Model-05-Gradient-Factors](Model-05-Gradient-Factors.md)).
 
 ## findFirstStopAtGFLow
 
@@ -108,6 +108,6 @@ If candidate = 0 (surface) already satisfies the ceiling check, the diver is wit
 
 ## Cross-references
 
-- [Model-05-Gradient-Factors](Model-05-Gradient-Factors) — what $pAnchor$ does once it's been found.
-- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop) — consumes `firstStopDepth` and `tissuesAtAnchor`.
-- [Algo-05-Multi-Gas-Switching](Algo-05-Multi-Gas-Switching) — how `gasSwitchPoints` is constructed before being passed in.
+- [Model-05-Gradient-Factors](Model-05-Gradient-Factors.md) — what $pAnchor$ does once it's been found.
+- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md) — consumes `firstStopDepth` and `tissuesAtAnchor`.
+- [Algo-05-Multi-Gas-Switching](Algo-05-Multi-Gas-Switching.md) — how `gasSwitchPoints` is constructed before being passed in.

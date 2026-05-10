@@ -33,7 +33,7 @@ This runs `node tests/run-tests.mjs` — a custom zero-dependency test runner wi
 - `tests/diveProfile.test.js` — profile validation and statistics
 - `tests/decotengu-comparison.test.mjs` — 3900 Bühlmann-air scenarios pre-generated from decotengu 0.14.1 as the numerical oracle
 
-See [Validation-and-Testing](Validation-and-Testing) for details on tolerances and scenario coverage.
+See [Validation-and-Testing](Validation-and-Testing.md) for details on tolerances and scenario coverage.
 
 ## Before every commit
 

@@ -1,4 +1,4 @@
-DecoJS is a vanilla-JavaScript Progressive Web App with no build pipeline. The browser loads ES modules directly from source, and every `.js` file in the repo is exactly the file the browser parses. This page covers the high-level shape; per-file details live in [Module-Reference](Module-Reference).
+DecoJS is a vanilla-JavaScript Progressive Web App with no build pipeline. The browser loads ES modules directly from source, and every `.js` file in the repo is exactly the file the browser parses. This page covers the high-level shape; per-file details live in [Module-Reference](Module-Reference.md).
 
 ## No-build ES-module philosophy
 
@@ -148,4 +148,4 @@ The canonical flow:
 
 The same pattern carries `languagechange` (global on `window`) and theme toggles. No component reaches into another's internals; all cross-component state moves through events or through the `diveSetup` object itself.
 
-Per-file details live in [Module-Reference](Module-Reference).
+Per-file details live in [Module-Reference](Module-Reference.md).

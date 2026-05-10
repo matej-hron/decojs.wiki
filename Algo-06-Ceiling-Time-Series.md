@@ -30,7 +30,7 @@ Returns:
 }
 ```
 
-`results` is the object returned by `calculateTissueLoading` (see [Algo-01-Ascent-Simulation](Algo-01-Ascent-Simulation)).
+`results` is the object returned by `calculateTissueLoading` (see [Algo-01-Ascent-Simulation](Algo-01-Ascent-Simulation.md)).
 
 ## Algorithm
 
@@ -133,7 +133,7 @@ During descent and bottom time, `ascentStarted` is false and `gf = gfLow` regard
 
 ## Cross-references
 
-- [Algo-01-Ascent-Simulation](Algo-01-Ascent-Simulation) — produces the `results` object consumed here.
-- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF) — `findFirstStopAtGFLow`, the canonical anchor computation.
-- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop) — `generateDecoSchedule` returns the `pAnchor` to pass in as `providedPAnchor`.
-- [Model-05-Gradient-Factors](Model-05-Gradient-Factors) — `interpolateGF` and the ramp geometry.
+- [Algo-01-Ascent-Simulation](Algo-01-Ascent-Simulation.md) — produces the `results` object consumed here.
+- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — `findFirstStopAtGFLow`, the canonical anchor computation.
+- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md) — `generateDecoSchedule` returns the `pAnchor` to pass in as `providedPAnchor`.
+- [Model-05-Gradient-Factors](Model-05-Gradient-Factors.md) — `interpolateGF` and the ramp geometry.

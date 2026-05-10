@@ -1,6 +1,6 @@
 # Model-05 — Gradient Factors
 
-Bühlmann M-values represent the DCS-threshold supersaturation. Diving right up to M is "on the line" — any error, poor perfusion, or individual susceptibility and you cross over. **Gradient Factors** (Erik Baker, 1998; see [References](References#24-erik-baker--gradient-factors-articles)) add a configurable safety margin by treating the supersaturation budget as a fraction of the raw Bühlmann allowance. `GF 100/100` means Bühlmann-native. `GF 30/70` means deeper first stops (30% of the supersaturation budget used when the first stop triggers) and a more conservative surfacing (only 70% used at the surface).
+Bühlmann M-values represent the DCS-threshold supersaturation. Diving right up to M is "on the line" — any error, poor perfusion, or individual susceptibility and you cross over. **Gradient Factors** (Erik Baker, 1998; see [References](References.md#24-erik-baker--gradient-factors-articles)) add a configurable safety margin by treating the supersaturation budget as a fraction of the raw Bühlmann allowance. `GF 100/100` means Bühlmann-native. `GF 30/70` means deeper first stops (30% of the supersaturation budget used when the first stop triggers) and a more conservative surfacing (only 70% used at the surface).
 
 ## Two-parameter form
 
@@ -100,7 +100,7 @@ The M-value chart in `js/mvalues.js` renders the same ramp projected onto the P-
 
 ## Gas-switch wrinkle
 
-During ascent, switching from back gas to a richer deco mix abruptly changes $P_{alv}$. `findFirstStopAtGFLow()` takes a `gasSwitchPoints` parameter so its simulated ascent respects these switches — otherwise the dive ceiling at the candidate would be computed assuming back gas all the way up and come out wrong. Switches are sorted deepest-first so the simulation applies the richest permissible gas at each depth. `generateDecoSchedule()` is the caller that passes in the switch points — see [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop).
+During ascent, switching from back gas to a richer deco mix abruptly changes $P_{alv}$. `findFirstStopAtGFLow()` takes a `gasSwitchPoints` parameter so its simulated ascent respects these switches — otherwise the dive ceiling at the candidate would be computed assuming back gas all the way up and come out wrong. Switches are sorted deepest-first so the simulation applies the richest permissible gas at each depth. `generateDecoSchedule()` is the caller that passes in the switch points — see [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md).
 
 ## Why the convention matters
 
@@ -109,7 +109,7 @@ Two implementation choices show up in the GF literature:
 1. Anchor at the unrounded GF_low ceiling depth.
 2. Anchor at the rounded first-stop depth (this is what DecoJS does, what decotengu does, and what dive computers ship).
 
-DecoJS originally used (1); aligning with (2) brought the 3900-scenario decotengu cross-check from 69% pass / 6.1 min mean error to 100% pass / 0.6 min mean error. See [Validation-and-Testing](Validation-and-Testing#decotengu-cross-check).
+DecoJS originally used (1); aligning with (2) brought the 3900-scenario decotengu cross-check from 69% pass / 6.1 min mean error to 100% pass / 0.6 min mean error. See [Validation-and-Testing](Validation-and-Testing.md#decotengu-cross-check).
 
 ## Worked example
 
@@ -126,8 +126,8 @@ Resulting deco schedule on this profile: 5 stops totalling 29 min (15/2, 12/2, 9
 
 ## Cross-references
 
-- [Model-04-M-Values](Model-04-M-Values) — $M$, $M_{adj}$, and the ceiling equation that drives the first-stop search.
-- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF) — the strict GF_low first-stop search and its role in the deco scheduler.
-- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop) — how the loop uses the destination GF for ascent permission.
-- [Algo-06-Ceiling-Time-Series](Algo-06-Ceiling-Time-Series) — how pAnchor is computed once and reused for the chart-overlay ceiling.
-- [References](References#24-erik-baker--gradient-factors-articles) — Baker's original GF papers.
+- [Model-04-M-Values](Model-04-M-Values.md) — $M$, $M_{adj}$, and the ceiling equation that drives the first-stop search.
+- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — the strict GF_low first-stop search and its role in the deco scheduler.
+- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md) — how the loop uses the destination GF for ascent permission.
+- [Algo-06-Ceiling-Time-Series](Algo-06-Ceiling-Time-Series.md) — how pAnchor is computed once and reused for the chart-overlay ceiling.
+- [References](References.md#24-erik-baker--gradient-factors-articles) — Baker's original GF papers.

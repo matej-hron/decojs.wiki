@@ -65,7 +65,7 @@ const switchToBestGas = (atDepth, recordSwitch = true) => {
 
 ### 1. Anchor search (`findFirstStopAtGFLow`)
 
-The grid-iterating ascent simulation accepts `gasSwitchPoints` and applies them as it crosses each switch depth (via `_simulateAscentWithGasSwitches`). Without this, the dive ceiling at GF_low would be computed as if the diver stayed on bottom gas to the surface, yielding an incorrectly deep first stop. See [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF).
+The grid-iterating ascent simulation accepts `gasSwitchPoints` and applies them as it crosses each switch depth (via `_simulateAscentWithGasSwitches`). Without this, the dive ceiling at GF_low would be computed as if the diver stayed on bottom gas to the surface, yielding an incorrectly deep first stop. See [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md).
 
 ### 2. Deco scheduler (`generateDecoSchedule`)
 
@@ -131,6 +131,6 @@ Each switch is recorded in `gasSwitches: [{depth: 21, gas: 'EAN50', gasId: 2}, {
 
 ## Cross-references
 
-- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF) — where `gasSwitchPoints` is first consumed.
-- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop) — the stop-loop's `switchToBestGas` dispatcher.
-- [Algo-06-Ceiling-Time-Series](Algo-06-Ceiling-Time-Series) — how gas changes propagate through the ceiling overlay.
+- [Algo-03-First-Stop-Ramped-GF](Algo-03-First-Stop-Ramped-GF.md) — where `gasSwitchPoints` is first consumed.
+- [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md) — the stop-loop's `switchToBestGas` dispatcher.
+- [Algo-06-Ceiling-Time-Series](Algo-06-Ceiling-Time-Series.md) — how gas changes propagate through the ceiling overlay.
