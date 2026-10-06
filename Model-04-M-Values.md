@@ -7,7 +7,7 @@ An **M-value** is the maximum tolerated inert-gas tissue pressure at a given amb
 $$M(P_{amb}) = a + \frac{P_{amb}}{b}$$
 
 ```javascript
-// js/decoModel.js:145-147
+// js/deco/gradients.js:20-22
 export function getMValue(ambientPressure, a, b) {
     return a + ambientPressure / b;
 }
@@ -22,7 +22,7 @@ On a P-P diagram (tissue pressure $P_t$ on $y$, ambient pressure $P_{amb}$ on $x
 - $y$-intercept: $a$
 - slope: $1/b$
 
-Above the line = M-value violation. The M-value chart in `js/mvalues.js` draws 16 of these lines in parallel (one per compartment) and plots the tissue state as 16 markers. The widely-used visual intuition: "how high above the ambient line, and how close to the M-value line, is each tissue right now?"
+Above the line = M-value violation. The M-value chart in `js/charts/MValueChart.js` draws 16 of these lines in parallel (one per compartment) and plots the tissue state as 16 markers. The widely-used visual intuition: "how high above the ambient line, and how close to the M-value line, is each tissue right now?"
 
 ## Ceiling — the shallowest safe ambient pressure
 
@@ -31,7 +31,7 @@ Rearranging $M = a + P_{amb}/b$ for the case where the tissue sits exactly on th
 $$P_{ceiling} = \frac{b \cdot (P_t - GF \cdot a)}{b \cdot (1 - GF) + GF}$$
 
 ```javascript
-// js/decoModel.js:361-366
+// js/deco/gradients.js:147-152
 export function getCompartmentCeiling(tissuePressure, a, b, gf) {
     // P_ceiling = b × (P_tissue - GF × a) / (b × (1 - GF) + GF)
     const numerator = b * (tissuePressure - gf * a);
@@ -63,7 +63,7 @@ Sanity check: at $GF = 0$ this collapses to $P_{amb} = P_t$ (no supersaturation 
 This is **the central equation for deco-stop depths**. DecoJS evaluates it for each of the 16 compartments and takes the deepest (highest $P_{amb}$) ceiling — that's the depth the diver cannot go shallower than right now:
 
 ```javascript
-// js/decoModel.js:377-401 (body)
+// js/deco/gradients.js:163-187 (body)
 export function getDiveCeiling(tissuePressures, gf) {
     let maxCeiling = -Infinity;
     let controllingComp = null;
@@ -75,12 +75,14 @@ export function getDiveCeiling(tissuePressures, gf) {
             controllingComp = comp.id;
         }
     }
-    const finalCeiling = Math.max(SURFACE_PRESSURE, maxCeiling);
+    const finalCeiling = Math.max(surfacePressure, maxCeiling);
     // ...
 }
 ```
 
 The compartment winning `maxCeiling` is the **controlling (leading) compartment** at that moment.
+The clamp and pressure-to-depth conversion use the selected dive-site surface
+pressure; `SURFACE_PRESSURE` remains the sea-level default.
 
 ## GF-adjusted M-value
 
@@ -89,7 +91,7 @@ At GF = 1.0 (100%), the raw Bühlmann limit stands. At lower GF, only a fraction
 $$M_{adj}(P_{amb}, GF) = P_{amb} + GF \cdot (M(P_{amb}) - P_{amb})$$
 
 ```javascript
-// js/decoModel.js:160-163
+// js/deco/gradients.js:35-38
 export function getAdjustedMValue(ambientPressure, a, b, gf) {
     const mValue = getMValue(ambientPressure, a, b);
     return ambientPressure + gf * (mValue - ambientPressure);
@@ -107,7 +109,7 @@ Given a current tissue and ambient state, compute the fraction of the supersatur
 $$GF_{inst}(P_t, P_{amb}) = \frac{P_t - P_{amb}}{M(P_{amb}) - P_{amb}}$$
 
 ```javascript
-// js/decoModel.js:185-195
+// js/deco/gasKinetics.js:36-46
 export function calculateInstantGF(tissuePressure, ambientPressure, compartment) {
     const mValue = getMValue(ambientPressure, compartment.aN2, compartment.bN2);
     const denominator = mValue - ambientPressure;
@@ -123,7 +125,24 @@ export function calculateInstantGF(tissuePressure, ambientPressure, compartment)
 - $GF_{inst} > 1$: violation
 - Negative: undersaturated (still on-gassing)
 
-Used by the GFChart (`js/charts/GFChart.js`) to render real-time saturation fraction per compartment. See also `calculateMaxGF()` at `js/decoModel.js:212` which finds the leading tissue.
+Used by the GFChart (`js/charts/GFChart.js`) to render real-time saturation fraction per compartment. `calculateMaxGF()` identifies the supersaturated compartment with the highest instantaneous GF for the chart's **Highest GF** envelope. This is not necessarily the compartment controlling the decompression ceiling: the controller is the compartment with the deepest tolerated depth under the applied GF, and differing Bühlmann $a$/$b$ coefficients mean the two orderings can diverge.
+
+## Reading horizontal intersections
+
+In the sandbox M-value P-P chart, focus or hover a current tissue point and press
+`T` to lock a horizontal ruler at its current tissue pressure. The ruler reports
+the ambient pressure and equivalent depth where that tissue intersects:
+
+- the equilibrium line, where tissue and ambient pressure are equal;
+- the GF Low limit;
+- the interpolated GF-ramp limit;
+- the GF High limit.
+
+The GF-ramp intersection answers how shallow the selected compartment permits an
+ascent while GF increases from GF Low at `pAnchor` toward GF High at the
+surface. Both the tolerated ambient pressure and the GF at that intersection
+are solved together. Press `T` again to remove the ruler. If no point is
+hovered, the shortcut uses the tissue when exactly one compartment is visible.
 
 ## Worked example
 

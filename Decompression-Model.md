@@ -31,14 +31,72 @@ All depths are in meters, all times in minutes.
 Defined at the top of `js/decoModel.js`:
 
 ```javascript
-// js/decoModel.js:18-30
+// js/deco/constants.js:12-24
 export const SURFACE_PRESSURE = 1.01325;       // 1 atm exactly, in bar
 export const WATER_VAPOR_PRESSURE = 0.0627;    // alveolar H2O correction at 37°C, in bar
 export const N2_FRACTION = 0.7902;             // N2 + Ar lumped, per ZH-L convention
-export const PRESSURE_PER_METER = 0.1;         // fresh-water convention, bar/m
+export const PRESSURE_PER_METER = 0.1;         // EN 13319 convention, bar/m
 ```
 
-`N2_FRACTION = 0.7902` (not 0.79) is the standard Bühlmann convention — argon (~0.93%) is lumped into the nitrogen compartment because it has similar kinetics. `PRESSURE_PER_METER = 0.1` is the fresh-water value; sea water would be slightly higher but DecoJS uses the rounded educational convention.
+`N2_FRACTION = 0.7902` (not 0.79) is the standard Bühlmann convention — argon (~0.93%) is lumped into the nitrogen compartment because it has similar kinetics.
+`PRESSURE_PER_METER = 0.1` is the default EN 13319 indicated-depth
+convention. `getPressurePerMeter(environment)` also supports freshwater
+(1000&nbsp;kg/m³, 0.0980665&nbsp;bar/m) and seawater (1025&nbsp;kg/m³,
+0.1005181625&nbsp;bar/m). Profiles without `environment.waterType` remain on
+the EN default for backward compatibility.
+
+`SURFACE_PRESSURE` remains the backward-compatible sea-level default. Altitude-aware
+calculations call `getPressureAtAltitude(altitude)` and pass the resulting absolute
+surface pressure through ambient-pressure conversion, initial tissue saturation, NDL,
+ceilings, the GF ramp, gas consumption, and the decompression scheduler. The standard
+atmosphere is used to convert altitude to pressure; the sandbox currently assumes the
+diver is fully acclimatized to the selected altitude.
+
+### Atmospheric pressure at altitude
+
+The familiar exponential barometric equation
+
+$$
+p_{\mathrm{atm}}(h) = p_0 e^{-h/H}
+$$
+
+is an isothermal approximation: it assumes a constant atmospheric temperature
+and a fixed scale height $H$ (approximately 8.4&nbsp;km). It is useful for
+explaining why pressure decreases approximately exponentially with altitude, but
+it is not the exact equation used by DecoJS.
+
+`getPressureAtAltitude(h)` uses the standard-atmosphere troposphere model, which
+accounts for the standard temperature lapse rate:
+
+$$
+p_{\mathrm{atm}}(h)
+=
+p_0
+\left(1 - 2.25577 \times 10^{-5} h\right)^{5.25588},
+\qquad
+p_0 = 1.01325\ \mathrm{bar}.
+$$
+
+Here $h$ is altitude in metres and $p_{\mathrm{atm}}$ is the absolute
+atmospheric pressure at the dive site's water surface. For example, at
+2,000&nbsp;m the model gives approximately 0.795&nbsp;bar; the exponential
+approximation gives approximately 0.799&nbsp;bar.
+
+The absolute ambient pressure at depth $d$ is then
+
+$$
+p_{\mathrm{amb}}(h,d)
+=
+p_{\mathrm{atm}}(h) + \frac{\rho g d}{10^5}.
+$$
+
+The EN mode substitutes exactly 0.1&nbsp;bar/m; the density-based modes use
+$\rho = 1000$&nbsp;kg/m³ or 1025&nbsp;kg/m³ and standard gravity. Thus, in EN mode
+at an altitude of 2,000&nbsp;m and a depth of 7.5&nbsp;m, DecoJS uses
+$p_{\mathrm{amb}} \approx 0.795 + 0.750 = 1.545\ \mathrm{bar}$. This local
+surface pressure is threaded through initial tissue saturation, inspired-gas
+pressure, NDL, ceilings, the GF ramp, MOD adjustment, and decompression
+scheduling.
 
 ## Chapter TOC
 

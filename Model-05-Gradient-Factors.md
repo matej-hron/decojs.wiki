@@ -28,11 +28,19 @@ Any function in `decoModel.js` taking a `gf` parameter expects the 0–1 form.
 
 ## Where the ramp is anchored
 
-DecoJS anchors the GF ramp at **`pAnchor`** — the ambient pressure of the **first decompression stop**, defined as the shallowest stop-grid depth (3 m grid, or 0.1 m in continuous-deco mode) where the dive ceiling at $GF_{low}$ is satisfied after a simulated free ascent from current depth.
+DecoJS first attempts a direct ascent checked at $GF_{high}$. If it succeeds,
+the dive has no decompression anchor. Otherwise `pAnchor` is the ambient
+pressure of the first decompression level: the shallowest stop-grid depth
+(3 m grid, or 0.1 m in continuous-deco mode) where the dive ceiling at
+$GF_{low}$ is satisfied after a simulated free ascent.
 
 That depth depends on the actual tissue state at the moment ascent would begin, so two dives with the same maximum depth but different bottom times produce different `pAnchor` values — which is the intended behaviour, since their ascent ceilings genuinely differ.
 
 At ambient pressures $\ge p_{anchor}$ the active GF is clamped at $GF_{low}$. From $p_{anchor}$ up to the surface it ramps linearly to $GF_{high}$.
+
+The M-value and GF charts obtain this anchor from the same scheduler decision.
+When the direct ascent passes, they therefore show neither a `pAnchor` marker
+nor a GF Low-to-GF High corridor; no decompression ramp exists for that profile.
 
 ## findFirstStopAtGFLow — how pAnchor is computed
 
@@ -51,7 +59,10 @@ The algorithm iterates the stop grid surface-up:
 3. Compute the dive ceiling at $GF_{low}$ — the deepest of the 16 per-compartment ceilings.
 4. If that ceiling is $\le d$, the diver can arrive at $d$ within $GF_{low}$. The first such candidate is the first stop and the GF anchor.
 
-If no candidate satisfies the check, the function falls back to `currentDepth` (degenerate case — should not happen in practice). If the surface candidate ($d = 0$) already satisfies $GF_{low}$, the dive is within NDL and the ramp collapses to $GF = GF_{high}$ everywhere.
+If no candidate satisfies the check, the function falls back to `currentDepth`
+(degenerate case — should not happen in practice). The caller performs the NDL
+ascent first, so this search normally runs only after a direct ascent checked
+at $GF_{high}$ has failed.
 
 Returns:
 
@@ -69,14 +80,14 @@ $$GF(P_{amb}) = \begin{cases} GF_{low} & P_{amb} \ge p_{anchor} \\ GF_{low} + (G
 
 ```javascript
 // js/decoModel.js interpolateGF
-export function interpolateGF(currentAmbient, pAnchor, gfLow, gfHigh) {
+export function interpolateGF(currentAmbient, pAnchor, gfLow, gfHigh, surfacePressure = SURFACE_PRESSURE) {
     if (currentAmbient >= pAnchor) {
         return gfLow;
     }
-    if (currentAmbient <= SURFACE_PRESSURE) {
+    if (currentAmbient <= surfacePressure) {
         return gfHigh;
     }
-    const range = pAnchor - SURFACE_PRESSURE;
+    const range = pAnchor - surfacePressure;
     if (range <= 0) {
         return gfHigh;
     }
@@ -85,7 +96,9 @@ export function interpolateGF(currentAmbient, pAnchor, gfLow, gfHigh) {
 }
 ```
 
-The denominator uses `SURFACE_PRESSURE = 1.01325` (the formula above uses 1.0 for brevity — the code uses the exact constant). The ramp converges to the surface atmospheric pressure, not to 1 bar.
+At sea level the denominator uses `SURFACE_PRESSURE = 1.01325`. At altitude it
+uses the selected local atmospheric pressure, so GF High is reached at the
+actual dive-site surface rather than at sea level.
 
 ## Visual — the GF corridor
 
@@ -94,9 +107,16 @@ The GFChart (`js/charts/GFChart.js`) renders the ramp as a shaded band:
 - Left edge at `pAnchor`, height = $GF_{low}$.
 - Right edge at the surface, height = $GF_{high}$.
 - Linear ramp between.
-- Per-compartment tissue trails show how each compartment's instantaneous GF evolved through the dive. The leading tissue at any given moment is the one whose trail is highest.
+- Per-compartment tissue trails show how each compartment's instantaneous GF evolved through the dive. Negative trails represent undersaturation. The black **Highest GF** envelope follows the largest positive instantaneous GF; it is not labeled as the controlling tissue because the compartment with the deepest GF-adjusted ceiling can differ.
+- Each current tissue point carries its compartment number inside the coloured marker, so overlapping points remain identifiable without relying on hover text. On sufficiently wide charts, a table on the right ranks visible supersaturated tissues by their current instantaneous GF. Negative GF values remain available in the plot but are omitted from the ranking because they represent undersaturation rather than a decompression constraint.
 
-The M-value chart in `js/mvalues.js` renders the same ramp projected onto the P-P diagram: a segment from `(pAnchor, M_adj at GF_low)` to `(1.0 bar, M_adj at GF_high)`.
+The M-value chart renders the same ramp projected onto the P-P diagram: a segment from `(pAnchor, M_adj at GF_low)` to `(1.0 bar, M_adj at GF_high)`. Its `T` ruler evaluates fixed GF Low/High references and solves the horizontal tissue-pressure intersection with this ramp. The solution returns both the tolerated ambient pressure and the interpolated GF at that pressure.
+
+Both P-P charts show a separate information icon next to **Anchor pressure**.
+Hovering or focusing the icon explains that it is the ambient pressure at the
+deepest decompression stop: GF Low applies there and the ramp starts toward GF
+High at the surface. The icon is independent of the clickable legend item, so
+opening its help does not hide the anchor line.
 
 ## Gas-switch wrinkle
 
@@ -131,4 +151,3 @@ Resulting deco schedule on this profile: 5 stops totalling 29 min (15/2, 12/2, 9
 - [Algo-04-Deco-Stop-Loop](Algo-04-Deco-Stop-Loop.md) — how the loop uses the destination GF for ascent permission.
 - [Algo-06-Ceiling-Time-Series](Algo-06-Ceiling-Time-Series.md) — how pAnchor is computed once and reused for the chart-overlay ceiling.
 - [References](References.md#24-erik-baker--gradient-factors-articles) — Baker's original GF papers.
-- [Sandbox: Gradient Factors](https://decotheory.eu/sandbox/gradient-factors.html) — interactive playground for the three GF formulas (interpolation, M_adj, ceiling).

@@ -21,7 +21,7 @@ export const BOTTOM_GASES = [
 ];
 ```
 
-MOD is derived automatically by `calculateMOD()` (`diveSetup.js:807`) whenever the gas is used. The `he` fraction is tracked in the gas record but the decompression algorithm lumps it into the inert-gas calculation via the gas's effective N₂-equivalent; separate helium kinetics are not implemented (see [Validation-and-Testing](Validation-and-Testing.md#test-gaps)).
+MOD is derived automatically by `calculateMOD()` (`diveSetup.js:972`) whenever the gas is used. Exact integer-metre boundaries are preserved within floating-point tolerance; other values round down conservatively. The `he` fraction is tracked in the gas record but the decompression algorithm lumps it into the inert-gas calculation via the gas's effective N₂-equivalent; separate helium kinetics are not implemented (see [Validation-and-Testing](Validation-and-Testing.md#test-gaps)).
 
 The `DiveSetupEditor` picks new gases up automatically — no UI change is needed.
 
@@ -139,9 +139,15 @@ generateDecoSchedule(tissues, depth, n2, gfLow, gfHigh, gases, {
 });
 ```
 
-Continuous mode enforces `MIN_STOP_TIME = 2 min` per recorded stop (`decoModel.js:1081`) so the output is not drowned in micro-stops. The deco-time cap `DECO_STOP_MAX_MINUTES = 300` still applies.
+Continuous mode enforces `MIN_STOP_TIME = 2 min` per recorded stop (`deco/schedule.js:172`) so the output is not drowned in micro-stops. The deco-time cap `DECO_STOP_MAX_MINUTES = 300` still applies.
 
 Also tunable on the same call: `ascentRate` (default 10 m/min), `gasSwitchTime` (default 0 — minutes held at switch depth), `maxPpO2` (default 1.6 — deco-gas MOD ceiling).
+
+When extending profile generation, keep configured deco gases on the
+`generateDecoSchedule` path even for NDL dives. The generated `gasId` waypoints
+are the shared source for the profile chart, tissue-loading chart, P–P chart,
+GF chart, and decision audit; bypassing the scheduler would make those
+surfaces disagree about the breathing gas.
 
 ## Further reading
 
